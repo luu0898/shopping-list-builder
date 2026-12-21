@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TITLE__</title>
+<style>
+  :root {
+    --bg: #f5f7f6; --card: #ffffff; --ink: #263a3a; --muted: #6b7f7d;
+    --line: #e3eae8; --accent: #2f8f83; --accent-soft: #e6f4f1;
+    --done: #93a8a4; --warn: #c07a3e; --warn-soft: #fdf3e8;
+    --shadow: 0 4px 18px rgba(38, 58, 58, 0.07);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { text-align: center; margin-bottom: 22px; }
+  header h1 { font-size: 25px; margin: 0 0 6px; letter-spacing: 1px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .progress-card { background: var(--card); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 18px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 10px; flex-wrap: wrap; gap: 4px; }
+  .progress-top strong { font-size: 18px; color: var(--accent); }
+  .progress-sub { font-size: 12px; color: var(--muted); margin-top: 7px; }
+  .bar { height: 9px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #4bb3a4, var(--accent)); border-radius: 99px; transition: width .35s ease; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+  .toolbar button, .add-row button, .choices button {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 9px; padding: 6px 13px; font-size: 13px; cursor: pointer; transition: .15s; font-family: inherit;
+  }
+  .toolbar button:hover, .add-row button:hover, .choices button:hover { border-color: var(--accent); color: var(--accent); }
+  .toolbar button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .toolbar .spacer { flex: 1; }
+  .group { margin-bottom: 18px; }
+  .group h2 { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: 1px; margin: 0 0 8px 4px; }
+  .item {
+    display: flex; align-items: flex-start; gap: 13px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 13px;
+    padding: 13px 16px; margin-bottom: 8px; box-shadow: var(--shadow); cursor: pointer; transition: .18s;
+  }
+  .item:hover { border-color: #b9d6d0; transform: translateY(-1px); }
+  .item.done { background: #f8faf9; }
+  .item.done .name { text-decoration: line-through; color: var(--done); }
+  .item.partial { background: #fcfdfc; border-color: #cde3de; }
+  .box {
+    flex: 0 0 22px; width: 22px; height: 22px; margin-top: 2px;
+    border: 2px solid #b7c9c5; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13px; font-weight: 700; transition: .15s;
+  }
+  .item.done .box { background: var(--accent); border-color: var(--accent); }
+  .item.partial .box { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .body { flex: 1; min-width: 0; }
+  .name { font-size: 16px; font-weight: 600; }
+  .qty { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+  .status { font-size: 12px; font-weight: 600; color: var(--accent); margin-left: 8px; }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .choices { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+  .choices button { font-size: 12px; padding: 4px 10px; border-radius: 7px; color: var(--muted); }
+  .choices button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .del { border: none; background: transparent; color: #b6c3c0; cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
+  .del:hover { color: #c05252; }
+  .add-row { display: flex; gap: 8px; margin: 6px 0 8px; flex-wrap: wrap; }
+  .add-row input { border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px; font-size: 14px; font-family: inherit; outline: none; min-width: 0; }
+  .add-row input:focus { border-color: var(--accent); }
+  #newItem { flex: 1 1 220px; }
+  #newQty { width: 70px; text-align: center; }
+  #newUnit { width: 72px; text-align: center; }
+  .add-row button { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .add-row button:hover { background: #267a70; color: #fff; }
+  .hint { font-size: 12px; color: var(--muted); margin: 4px 2px 20px; }
+  .info { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); font-size: 13.5px; margin-bottom: 18px; }
+  .info h2 { font-size: 15px; margin: 0 0 12px; }
+  .info h3 { font-size: 13px; color: var(--accent); margin: 16px 0 6px; }
+  .info p { margin: 5px 0; color: #455b59; }
+  .info .tag { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 1px 8px; font-weight: 600; margin-right: 6px; }
+  .times { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+  .times span { background: var(--accent-soft); color: var(--accent); border-radius: 7px; padding: 3px 10px; font-weight: 600; font-size: 12.5px; }
+  footer { text-align: center; color: #9aaba8; font-size: 12px; margin-top: 22px; }
+  @media (max-width: 520px) { header h1 { font-size: 21px; } .qty { margin-left: 4px; } }
+  @media print {
+    body { background: #fff; }
+    .toolbar, .add-row, .del, .choices, .hint { display: none !important; }
+    .item, .progress-card, .info { box-shadow: none; break-inside: avoid; cursor: default; }
+    .wrap { max-width: 100%; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>__TITLE__</h1>
+    <p>__SUBTITLE__</p>
+  </header>
+
+  <section class="progress-card">
+    <div class="progress-top">
+      <span>采购进度</span>
+      <span><strong id="doneCount">0</strong> / <span id="totalCount">0</span> 样已买齐</span>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="progress-sub" id="unitSummary">共 0 件 · 已买 0 件 · 待买 0 件</div>
+    <div class="toolbar">
+      <button data-filter="all" class="active">全部</button>
+      <button data-filter="todo">未买</button>
+      <button data-filter="done">已买</button>
+      <span class="spacer"></span>
+      <button id="printBtn">打印</button>
+      <button id="resetBtn">清空勾选</button>
+    </div>
+  </section>
+
+  <div id="list"></div>
+  __EXTRA_HTML__
+  <div class="add-row">
+    <input id="newItem" type="text" placeholder="__ADD_PLACEHOLDER__" maxlength="40">
+    <input id="newQty" type="number" min="1" max="99" value="1" title="数量">
+    <input id="newUnit" type="text" value="__ADD_UNIT__" maxlength="6" title="单位">
+    <button id="addBtn">添加</button>
+  </div>
+  <p class="hint">补充的物品也会保存在本机；点条目右侧的 × 可删除。</p>
+
+  <footer>__FOOTER__</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = '__STORAGE_KEY__';
+  var DEFAULT = __ITEMS_JSON__;
+  var CATS = __CATS_JSON__;
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; }
+  }
+  var state = load() || { got: {}, custom: [] };
+  if (!state.got) state.got = {};
+  if (!state.custom) state.custom = [];
+  var filter = 'all';
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function allItems() {
+    return DEFAULT.concat(state.custom.map(function (c) {
+      return { id: c.id, name: c.name, qty: c.need + c.unit, need: c.need, unit: c.unit, cat: '其他补充', note: '' };
+    }));
+  }
+  function gotOf(id) { return state.got[id] || 0; }
+
+  function render() {
+    var items = allItems();
+    var totalNeed = 0, totalGot = 0, full = 0;
+    items.forEach(function (it) {
+      var got = Math.min(gotOf(it.id), it.need);
+      totalNeed += it.need; totalGot += got;
+      if (got >= it.need) full++;
+    });
+    document.getElementById('doneCount').textContent = full;
+    document.getElementById('totalCount').textContent = items.length;
+    document.getElementById('barFill').style.width = (totalNeed ? totalGot / totalNeed * 100 : 0) + '%';
+    document.getElementById('unitSummary').textContent =
+      '共 ' + totalNeed + ' 件 · 已买 ' + totalGot + ' 件 · 待买 ' + (totalNeed - totalGot) + ' 件';
+
+    var html = '';
+    CATS.forEach(function (cat) {
+      var group = items.filter(function (it) {
+        var got = gotOf(it.id);
+        return it.cat === cat && (filter === 'all' || (filter === 'done' ? got > 0 : got === 0));
+      });
+      if (!group.length) return;
+      html += '<section class="group"><h2>' + esc(cat) + ' · ' + group.length + ' 样</h2>';
+      group.forEach(function (it) {
+        var got = Math.min(gotOf(it.id), it.need);
+        var isDone = got >= it.need;
+        var isPartial = got > 0 && !isDone;
+        var isCustom = it.cat === '其他补充';
+        var cls = 'item' + (isDone ? ' done' : (isPartial ? ' partial' : ''));
+        var boxText = isDone ? '✓' : (isPartial ? got : '');
+        var statusText = it.need > 1 ? '<span class="status">已买 ' + got + '/' + it.need + ' ' + esc(it.unit) + '</span>' : '';
+        var choices = '';
+        if (it.need > 1) {
+          choices = '<div class="choices">';
+          for (var n = 0; n <= it.need; n++) {
+            choices += '<button type="button" data-n="' + n + '"' + (got === n ? ' class="active"' : '') + '>' +
+              (n === 0 ? '未买' : '买 ' + n + ' ' + esc(it.unit) + (n === it.need ? '（齐）' : '')) + '</button>';
+          }
+          choices += '</div>';
+        }
+        html += '<div class="' + cls + '" data-id="' + it.id + '">' +
+          '<div class="box">' + boxText + '</div>' +
+          '<div class="body"><div class="name">' + esc(it.name) + '<span class="qty">' + esc(it.qty) + '</span>' + statusText + '</div>' +
+          (it.note ? '<div class="note">' + esc(it.note) + '</div>' : '') + choices + '</div>' +
+          (isCustom ? '<button class="del" title="删除" data-del="' + it.id + '">×</button>' : '') + '</div>';
+      });
+      html += '</section>';
+    });
+    if (!html) html = '<section class="group"><h2 style="text-align:center;padding:24px 0">' +
+      (filter === 'todo' ? '都买齐了，太棒了！' : '还没有条目') + '</h2></section>';
+    document.getElementById('list').innerHTML = html;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  document.getElementById('list').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del]');
+    if (del) {
+      state.custom = state.custom.filter(function (c) { return c.id !== del.getAttribute('data-del'); });
+      delete state.got[del.getAttribute('data-del')];
+      save(); render(); return;
+    }
+    var choice = e.target.closest('[data-n]');
+    var row = e.target.closest('.item');
+    if (!row) return;
+    var id = row.getAttribute('data-id');
+    var item = allItems().filter(function (it) { return it.id === id; })[0];
+    if (!item) return;
+    if (choice) {
+      state.got[id] = parseInt(choice.getAttribute('data-n'), 10);
+    } else {
+      var cur = gotOf(id);
+      state.got[id] = cur >= item.need ? 0 : cur + 1;
+    }
+    save(); render();
+  });
+  document.querySelectorAll('.toolbar button[data-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filter = btn.getAttribute('data-filter');
+      document.querySelectorAll('.toolbar button[data-filter]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      render();
+    });
+  });
+  function addItem() {
+    var nameEl = document.getElementById('newItem');
+    var qtyEl = document.getElementById('newQty');
+    var unitEl = document.getElementById('newUnit');
+    var name = nameEl.value.trim();
+    var need = parseInt(qtyEl.value, 10);
+    var unit = unitEl.value.trim() || '件';
+    if (!name) return;
+    if (!need || need < 1) need = 1;
+    state.custom.push({ id: 'c' + Date.now(), name: name, need: need, unit: unit });
+    nameEl.value = ''; qtyEl.value = '1';
+    save(); filter = 'all';
+    document.querySelectorAll('.toolbar button[data-filter]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-filter') === 'all');
+    });
+    render();
+  }
+  document.getElementById('addBtn').addEventListener('click', addItem);
+  document.getElementById('newItem').addEventListener('keydown', function (e) { if (e.key === 'Enter') addItem(); });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    if (confirm('确定清空所有勾选记录吗？（物品条目会保留）')) { state.got = {}; save(); render(); }
+  });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
